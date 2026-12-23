@@ -1,90 +1,59 @@
-# EURO 2024 Results Application
+# EURO 2024 Results
 
-This repository contains two related projects for displaying EURO 2024 football tournament results:
+A small full-stack demo: a Blazor WebAssembly page that shows UEFA EURO 2024 standings and the day's matches, and a thin ASP.NET Core API that fetches that data from [football-data.org](https://www.football-data.org/) so the browser never holds the API key.
 
-## Projects
+## How it fits together
 
-### 1. EURO-Results-API
+- `EURO-Results-API` talks to football-data.org with an `X-Auth-Token` header built from the `FootballDataApiKey` setting, and re-serves the JSON.
+- `EURO-Results-Blazor` is the WebAssembly client. It reads its API address from `wwwroot/appsettings.json` under `ApiBaseUrl`, so the same build can point at the deployed API or at the API inside the container stack.
 
-A .NET 8 Web API that provides endpoints for retrieving EURO 2024 match results and standings.
+## Endpoints
 
-**Key Features:**
+| Method | Route | What it returns |
+| --- | --- | --- |
+| GET | `/Euro/standings` | The EURO 2024 group standings |
+| GET | `/Euro/matches?dateFrom=&dateTo=` | Matches in a date range, today by default |
+| GET | `/Euro/matches/today` | Today's matches |
 
-- RESTful API for match data and tournament standings
-- Built with .NET 8
-- Structured to serve data for the Blazor front-end application
+The API serves its Swagger UI at `/` and the document at `/swagger/v1/swagger.json`.
 
-### 2. EURO-Results-Blazor
+## Run it with Docker
 
-A Blazor WebAssembly application that displays EURO 2024 match results and standings in a user-friendly interface.
+```bash
+docker compose up --build
+```
 
-**Key Features:**
+Then open http://localhost:8080 for the site and http://localhost:8081 for the API's Swagger UI. Nothing else needs to be installed.
 
-- Interactive UI built with Blazor WebAssembly
-- Responsive design for different device sizes
-- Displays match results and tournament standings
-- Consumes data from the EURO-Results-API
+What the stack does: `web` serves the published Blazor files through nginx and forwards `/Euro/` to the `api` service, which runs on the ASP.NET runtime as a non-root user. The Blazor app is built with `ApiBaseUrl` set to `/Euro`, so it uses that local API.
 
-## Technologies Used
+Live football data needs a key from football-data.org. Pass it in the environment, never in the repo:
 
-- ASP.NET Core (.NET 8)
+```bash
+FOOTBALLDATA_API_KEY=your-key docker compose up --build
+```
+
+Without a key the site still loads and the API still answers; the upstream calls come back as an error because football-data.org rejects the empty token.
+
+## Run it without Docker
+
+You need the .NET SDK and, for live data, the same key.
+
+```bash
+# terminal 1 - the API on its own port
+cd EURO-Results-API
+FootballDataApiKey=your-key dotnet run
+
+# terminal 2 - the Blazor client
+cd EURO-Results-Blazor
+dotnet run
+```
+
+If you are not using Docker, point `EURO-Results-Blazor/wwwroot/appsettings.json` at the API you are running (for example `http://localhost:5000/Euro`).
+
+## Built with
+
+- ASP.NET Core Web API, with Swagger through Swashbuckle
 - Blazor WebAssembly
-- C#
-- HTML/CSS
-
-## Getting Started
-
-### Prerequisites
-
-- .NET 8 SDK
-- A modern web browser
-
-### Setup and Running Locally
-
-1. Clone the repository:
-
-   ```bash
-   
-   git clone https://github.com/ziadhanii/euro-2024-results-using-blazor-web-assembly.git
-   ```
-
-2. Navigate to the API project:
-
-   ```bash
-   cd euro-2024-results/EURO-Results-API
-   ```
-
-3. Run the API:
-
-   ```bash
-   dotnet run
-   ```
-
-4. In a new terminal, navigate to the Blazor project:
-
-   ```bash
-   cd ../EURO-Results-Blazor
-   ```
-
-5. Run the Blazor application:
-
-   ```bash
-   dotnet run
-   ```
-
-6. Open your browser and navigate to the URL shown in the terminal (typically `https://localhost:5001`)
-
-## Project Structure
-
-The solution is organized into two main projects:
-
-- **EURO-Results-API**: Contains the backend API controllers and services
-- **EURO-Results-Blazor**: Contains the frontend Blazor application with pages, components, and services
-
-## License
-
-[MIT License](LICENSE)
-
-## Contact
-
-Ziad Hany - [ziadhani64@gmail.com](mailto:ziadhani64@gmail.com)
+- football-data.org as the data source
+- Docker: a multi-stage build per project, nginx serving the static client as a non-root user

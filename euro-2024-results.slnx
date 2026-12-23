@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EURO-Results-API/EURO-Results-API.csproj" />
+  <Project Path="EURO-Results-Blazor/EURO-Results-Blazor.csproj" />
+</Solution>

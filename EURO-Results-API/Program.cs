@@ -15,12 +15,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(
     options =>
     {
-        options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+        options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
         {
             Title = "Football Data API",
             Version = "v1",
             Description = "API for fetching football data including standings and matches.",
-            Contact = new Microsoft.OpenApi.Models.OpenApiContact
+            Contact = new Microsoft.OpenApi.OpenApiContact
             {
                 Name = "EURO Results API",
                 Email = "ziadhani64@gmail.com",

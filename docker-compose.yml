@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: EURO-Results-API/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      FootballDataApiKey: ${FOOTBALLDATA_API_KEY:-}
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: EURO-Results-Blazor/Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

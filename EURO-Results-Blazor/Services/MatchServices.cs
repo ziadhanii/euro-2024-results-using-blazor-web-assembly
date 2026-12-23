@@ -1,9 +1,11 @@
-﻿namespace EUROResultsWithBlazorWASM.Services;
+namespace EUROResultsWithBlazorWASM.Services;
 
-public class MatchServices(HttpClient http) : IMatchServices
+public class MatchServices(HttpClient http, IConfiguration configuration) : IMatchServices
 {
-    private const string _baseUrl = "https://footballdata.runasp.net/Euro";
-
+    // Comes from wwwroot/appsettings.json: the deployed API in normal use, "/Euro" in the
+    // container stack, where nginx forwards it to the API service.
+    private readonly string _baseUrl =
+        (configuration["ApiBaseUrl"] ?? "https://footballdata.runasp.net/Euro").TrimEnd('/');
 
     public async Task<StandingsResponseDto?> GetStandings()
     {
