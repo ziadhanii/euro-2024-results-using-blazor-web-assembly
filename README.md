@@ -1,4 +1,6 @@
 # EURO 2024 Results
+**Live:** https://eruo-blazor.runasp.net/
+
 
 A small full-stack demo: a Blazor WebAssembly page that shows UEFA EURO 2024 standings and the day's matches, and a thin ASP.NET Core API that fetches that data from [football-data.org](https://www.football-data.org/) so the browser never holds the API key.
 
